@@ -1,8 +1,21 @@
 @import "tailwindcss";
 
+/* 
+  Global design tokens for the app. We default to a dark theme
+  and opt into light theme via the `light` class on <html> if needed.
+*/
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Light theme colors (used when `.light` class is present) */
+  --background: #f9fafb;
+  --foreground: #020617;
+}
+
+/* Dark theme is the default look for the app */
+:root,
+:root:not(.light) {
+  --background: #0a0a0b; /* Requested dark background */
+  --foreground: #e5e7eb;
 }
 
 @theme inline {
@@ -12,15 +25,43 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+body {
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Ambient background glow using a subtle green radial gradient. */
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: auto;
+  top: 10%;
+  left: 50%;
+  width: 480px;
+  height: 480px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(circle at center, rgba(34, 197, 94, 0.13), transparent 60%);
+  opacity: 0.8;
+  filter: blur(20px);
+  z-index: -1;
+}
+
+/* Shared keyframes for subtle entrance animations. */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}

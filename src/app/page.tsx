@@ -1,65 +1,135 @@
-import Image from "next/image";
+"use client";
+
+import { useMemo } from "react";
+import { CodeEditor, type CodeEditorProps } from "@/components/editor/CodeEditor";
+import { ResultsPanel } from "@/components/results/ResultsPanel";
+import { AnalyzeButton } from "@/components/ui/AnalyzeButton";
+import { ErrorToast } from "@/components/ui/ErrorToast";
+import { useAnalysisStore } from "@/store/analysisStore";
 
 export default function Home() {
+  const {
+    code,
+    language,
+    analysis,
+    loading,
+    error,
+    setCode,
+    setLanguage,
+    analyzeCode,
+    clearAnalysis,
+  } = useAnalysisStore();
+
+  const hasError = Boolean(error);
+
+  const analysisSections = useMemo(
+    () => ({
+      bugs:
+        analysis && analysis.bugs.length > 0
+          ? analysis.bugs
+              .map((bug) =>
+                [
+                  bug.line ? `Line ${bug.line}` : null,
+                  bug.title,
+                  bug.description,
+                  bug.fix ? `Fix: ${bug.fix}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" – "),
+              )
+              .join("\n\n")
+          : undefined,
+      improvements:
+        analysis && analysis.improvements.length > 0
+          ? analysis.improvements
+              .map((imp) =>
+                [
+                  imp.line ? `Line ${imp.line}` : null,
+                  imp.title,
+                  imp.description,
+                  imp.suggestion ? `Suggestion: ${imp.suggestion}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" – "),
+              )
+              .join("\n\n")
+          : undefined,
+      complexity:
+        analysis && analysis.complexity
+          ? [
+              `Score: ${analysis.complexity.score}`,
+              analysis.complexity.timeComplexity &&
+                `Time: ${analysis.complexity.timeComplexity}`,
+              analysis.complexity.spaceComplexity &&
+                `Space: ${analysis.complexity.spaceComplexity}`,
+              analysis.complexity.explanation,
+            ]
+              .filter(Boolean)
+              .join("\n")
+          : undefined,
+      summary: analysis?.summary || undefined,
+    }),
+    [analysis],
+  );
+
+  const handleAnalyzeClick = async () => {
+    await analyzeCode();
+  };
+
+  const showClearButton = Boolean(analysis);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="relative flex min-h-[calc(100vh-3.5rem)] flex-col gap-sm">
+      <div className="flex flex-col gap-xs pb-xs">
+        <h1 className="text-lg font-semibold text-[color:var(--foreground)]">
+          CodeLens
+        </h1>
+        <p className="text-xs text-[color:var(--foreground)]/75">
+          Paste a snippet, choose a language, and let the analyzer highlight
+          bugs, improvements, and complexity.
+        </p>
+      </div>
+
+      <div className="grid gap-sm md:grid-cols-2">
+        <div className="flex flex-col gap-xs">
+          <CodeEditor
+            value={code}
+            onChange={setCode}
+            language={language as CodeEditorProps["language"]}
+            onLanguageChange={setLanguage as CodeEditorProps["onLanguageChange"]}
+          />
+
+          <div className="mt-xs flex items-center justify-between gap-sm">
+            <div className="flex items-center gap-2 text-[10px] text-[color:var(--foreground)]/70">
+              {loading ? "Analyzing your code…" : "Ready to analyze your code."}
+            </div>
+            <div className="flex items-center gap-2">
+              {showClearButton && (
+                <button
+                  type="button"
+                  onClick={clearAnalysis}
+                  disabled={loading}
+                  className="rounded-md border border-bg-tertiary bg-bg-secondary px-sm py-xs text-[11px] text-[color:var(--foreground)]/80 transition hover:border-accent-primary disabled:opacity-60"
+                >
+                  Clear
+                </button>
+              )}
+              <AnalyzeButton
+                onClick={handleAnalyzeClick}
+                loading={loading}
+                disabled={!code.trim()}
+              />
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="mt-sm md:mt-0">
+          <ResultsPanel analysis={analysisSections} loading={loading} />
         </div>
-      </main>
+      </div>
+
+      {hasError && error && <ErrorToast message={error} />}
     </div>
   );
 }
+

@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Personal interview notes (do not commit)
+INTERVIEW_NOTES.md
