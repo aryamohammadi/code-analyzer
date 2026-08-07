@@ -6,6 +6,10 @@ interface AnalyzeRequestBody {
   language?: string;
 }
 
+// The OpenAI call can take a while on longer snippets, so give the serverless
+// function more headroom than the default 10s.
+export const maxDuration = 30;
+
 // TODO: Consider adding proper rate limiting here (e.g. using Upstash, Redis,
 // or a simple token bucket in a shared store) to prevent abuse of the OpenAI API.
 

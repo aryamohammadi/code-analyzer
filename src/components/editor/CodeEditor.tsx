@@ -16,11 +16,8 @@ let vscDarkPlus: Record<string, React.CSSProperties> | null = null;
 // limited Node environment) doesn't need to parse ESM-only deps from that
 // package at import time.
 if (typeof window !== "undefined" && typeof jest === "undefined") {
-   
-  // @ts-expect-error - Dynamic require for lazy loading in browser
+  // Dynamic require for lazy loading in browser
   const syntax = require("react-syntax-highlighter");
-   
-  // @ts-expect-error - Dynamic require for lazy loading in browser
   const style = require("react-syntax-highlighter/dist/cjs/styles/prism");
   SyntaxHighlighter = syntax.Prism;
   vscDarkPlus = style.vscDarkPlus;

@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Personal interview notes (do not commit)
 INTERVIEW_NOTES.md
+
+# Keep the example env file tracked
+!.env.example
