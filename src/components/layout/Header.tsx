@@ -26,7 +26,7 @@ export function Header() {
         {/* Right-side actions */}
         <div className="flex items-center gap-2">
           <Link
-            href="https://github.com/your-username/codelens"
+            href="https://github.com/aryamohammadi/codelens"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-md border border-bg-tertiary bg-bg-primary px-sm py-xs text-xs font-medium text-foreground/80 transition-colors transition-transform duration-150 hover:-translate-y-[1px] hover:border-accent-primary hover:text-accent-primary"
